@@ -1,0 +1,313 @@
+<!DOCTYPE html>
+<html lang="tl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Unlock My Heart 💖</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        body {
+            background: linear-gradient(135deg, #ff9a9e 0%, #fecfef 100%);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            overflow: hidden;
+        }
+
+        .game-card {
+            background: rgba(255, 255, 255, 0.92);
+            backdrop-filter: blur(10px);
+            padding: 2rem;
+            border-radius: 20px;
+            box-shadow: 0 15px 35px rgba(233, 30, 99, 0.2);
+            text-align: center;
+            max-width: 420px;
+            width: 90%;
+            position: relative;
+            z-index: 10;
+        }
+
+        h2 {
+            color: #d81b60;
+            margin-bottom: 10px;
+            font-size: 1.5rem;
+        }
+
+        p {
+            color: #555;
+            font-size: 0.95rem;
+            margin-bottom: 20px;
+        }
+
+        .level-badge {
+            display: inline-block;
+            background: #ff4081;
+            color: white;
+            padding: 4px 12px;
+            border-radius: 12px;
+            font-size: 0.8rem;
+            font-weight: bold;
+            margin-bottom: 15px;
+        }
+
+        /* Level 1: Memory Game */
+        .memory-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 10px;
+            margin-bottom: 15px;
+        }
+
+        .card-tile {
+            height: 80px;
+            background: #ff80ab;
+            border-radius: 10px;
+            font-size: 2rem;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            cursor: pointer;
+            color: transparent;
+            transition: transform 0.3s, background 0.3s;
+            user-select: none;
+        }
+
+        .card-tile.flipped {
+            background: #fff;
+            color: #d81b60;
+            border: 2px solid #ff4081;
+            transform: rotateY(180deg);
+        }
+
+        /* Level 2: Password */
+        input[type="text"] {
+            width: 100%;
+            padding: 12px;
+            border: 2px solid #ff80ab;
+            border-radius: 25px;
+            text-align: center;
+            font-size: 1rem;
+            outline: none;
+            margin-bottom: 15px;
+        }
+
+        /* Buttons */
+        .btn {
+            background: linear-gradient(45deg, #ff4081, #ff80ab);
+            color: white;
+            border: none;
+            padding: 12px 25px;
+            font-size: 1rem;
+            font-weight: bold;
+            border-radius: 25px;
+            cursor: pointer;
+            box-shadow: 0 4px 12px rgba(255, 64, 129, 0.3);
+            transition: all 0.2s ease;
+        }
+
+        .btn:hover {
+            transform: scale(1.05);
+        }
+
+        /* Level 3: Catching Hearts */
+        .target-heart {
+            position: absolute;
+            font-size: 2.5rem;
+            cursor: pointer;
+            user-select: none;
+            animation: pop 0.3s ease;
+        }
+
+        @keyframes pop {
+            0% { transform: scale(0); }
+            100% { transform: scale(1); }
+        }
+
+        /* Final Reward Screen */
+        .photo-frame {
+            width: 100%;
+            height: 200px;
+            border-radius: 15px;
+            object-fit: cover;
+            margin: 15px 0;
+            border: 4px solid #fff;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+        }
+
+        .btn-no {
+            background: #b0bec5;
+            position: relative;
+            margin-left: 5px;
+        }
+
+        .hidden {
+            display: none !important;
+        }
+    </style>
+</head>
+<body>
+
+    <div class="game-card">
+        
+        <!-- LEVEL 1 -->
+        <div id="lvl1">
+            <span class="level-badge">LEVEL 1 / 3</span>
+            <h2>Pairing Memories 🧩</h2>
+            <p>I-match mo ang dalawang pares ng cards para makalampas sa unang subok!</p>
+            <div class="memory-grid">
+                <div class="card-tile" onclick="flipCard(this, '💖')">?</div>
+                <div class="card-tile" onclick="flipCard(this, '🌸')">?</div>
+                <div class="card-tile" onclick="flipCard(this, '💖')">?</div>
+                <div class="card-tile" onclick="flipCard(this, '🌸')">?</div>
+            </div>
+        </div>
+
+        <!-- LEVEL 2 -->
+        <div id="lvl2" class="hidden">
+            <span class="level-badge">LEVEL 2 / 3</span>
+            <h2>Secret Passcode 🔐</h2>
+            <p>Ano ang endearment / paboritong tawag mo sa akin? (Hint: 5 letters)</p>
+            <input type="text" id="passInput" placeholder="I-type dito..." autocomplete="off">
+            <button class="btn" onclick="checkPass()">Unlock Next Level ✨</button>
+            <p id="passErr" style="color: red; font-size: 0.8rem; margin-top: 8px; display: none;">Mali hon, subukan mo ulit! 😘</p>
+        </div>
+
+        <!-- LEVEL 3 -->
+        <div id="lvl3" class="hidden">
+            <span class="level-badge">FINAL LEVEL</span>
+            <h2>Catching Love Hearts 🎯</h2>
+            <p>Hulihin mo ang 5 lumilitaw na puso sa screen!</p>
+            <h3 style="color: #ff4081; margin-bottom: 20px;">Score: <span id="scoreText">0</span> / 5</h3>
+            <div id="heartContainer" style="height: 150px; position: relative; border: 2px dashed #ff80ab; border-radius: 15px;"></div>
+        </div>
+
+        <!-- REWARD SCREEN -->
+        <div id="reward" class="hidden">
+            <span class="level-badge" style="background: #4caf50;">QUEST COMPLETED! 🎉</span>
+            <h2>CONGRATS HON! ❤️</h2>
+            
+            <!-- Palitan ang image URL dito ng totoong picture ninyo -->
+            <img src="images1.jpg" class="photo-frame" alt="Us">
+
+            <p style="font-size: 1rem; color: #444; line-height: 1.6;">
+                "Congrats, Hon! 🏆 Napanalo mo ang mini quest, pero alam mo ba kung ano ang tunay na prize? Ako. At ako ang pinakaswerteng tao kasi ikaw ang naging sa akin. Thank you for making my everyday so much brighter, hon. I love you to the moon and back!" 🌹
+            </p>
+
+            <div style="margin-top: 15px;">
+                <p style="font-weight: bold; color: #d81b60; margin-bottom: 10px;">Date tayo soon? 🥰</p>
+                <button class="btn" onclick="finishGame()">G, Game! ❤️</button>
+                <button class="btn btn-no" id="noBtn" onmouseover="dodgeNo()" onclick="dodgeNo()">Ayaw 😜</button>
+            </div>
+        </div>
+
+        <!-- END SCREEN -->
+        <div id="endScreen" class="hidden">
+            <h1 style="color: #d81b60; font-size: 2.5rem; margin-bottom: 10px;">YAAAAAY! 🎉💖</h1>
+            <p style="font-size: 1.1rem; color: #333;">
+                Aasahan ko 'yan ha! Sunduin/Puntahan kita soon. I love you, my hon! 😘✨
+            </p>
+        </div>
+
+    </div>
+
+    <script>
+        /* LEVEL 1: Memory Game Logic */
+        let flipped = [];
+        let matchedCount = 0;
+
+        function flipCard(card, val) {
+            if (flipped.length < 2 && !card.classList.contains('flipped')) {
+                card.classList.add('flipped');
+                card.innerText = val;
+                flipped.push({ card, val });
+
+                if (flipped.length === 2) {
+                    if (flipped[0].val === flipped[1].val) {
+                        matchedCount += 2;
+                        flipped = [];
+                        if (matchedCount === 4) {
+                            setTimeout(() => {
+                                document.getElementById('lvl1').classList.add('hidden');
+                                document.getElementById('lvl2').classList.remove('hidden');
+                            }, 800);
+                        }
+                    } else {
+                        setTimeout(() => {
+                            flipped[0].card.classList.remove('flipped');
+                            flipped[0].card.innerText = '?';
+                            flipped[1].card.classList.remove('flipped');
+                            flipped[1].card.innerText = '?';
+                            flipped = [];
+                        }, 800);
+                    }
+                }
+            }
+        }
+
+        /* LEVEL 2: Password Logic */
+        function checkPass() {
+            const input = document.getElementById('passInput').value.trim().toLowerCase();
+            // Palitan ang "mahal" sa gusto mong tamang sagot
+            if (input === 'Hon' || input === 'polka' || input === 'baby') {
+                document.getElementById('lvl2').classList.add('hidden');
+                document.getElementById('lvl3').classList.remove('hidden');
+                spawnHeart();
+            } else {
+                document.getElementById('passErr').style.display = 'block';
+            }
+        }
+
+        /* LEVEL 3: Heart Catching Logic */
+        let score = 0;
+        function spawnHeart() {
+            const container = document.getElementById('heartContainer');
+            container.innerHTML = '';
+            
+            if (score >= 5) {
+                document.getElementById('lvl3').classList.add('hidden');
+                document.getElementById('reward').classList.remove('hidden');
+                return;
+            }
+
+            const heart = document.createElement('div');
+            heart.classList.add('target-heart');
+            heart.innerText = '💖';
+            
+            const x = Math.random() * (container.clientWidth - 40);
+            const y = Math.random() * (container.clientHeight - 40);
+            
+            heart.style.left = x + 'px';
+            heart.style.top = y + 'px';
+
+            heart.onclick = () => {
+                score++;
+                document.getElementById('scoreText').innerText = score;
+                spawnHeart();
+            };
+
+            container.appendChild(heart);
+        }
+
+        /* Playful No Button */
+        function dodgeNo() {
+            const btn = document.getElementById('noBtn');
+            const x = Math.random() * 200 - 100;
+            const y = Math.random() * 200 - 100;
+            btn.style.transform = `translate(${x}px, ${y}px)`;
+        }
+
+        /* Finish */
+        function finishGame() {
+            document.getElementById('reward').classList.add('hidden');
+            document.getElementById('endScreen').classList.remove('hidden');
+        }
+    </script>
+</body>
+</html>
